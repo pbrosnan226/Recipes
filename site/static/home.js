@@ -168,6 +168,7 @@
     var $count = document.getElementById("count"), $none = document.getElementById("none");
     var chips = Array.prototype.slice.call(document.querySelectorAll("#chips .chip"));
     var course = "All", mine = "All";
+    var expanded = {}; // S-88: sections opened with See all, by course name; kept on Sort by, cleared by search, tag, chips and reload
     var mineChips = Array.prototype.slice.call(document.querySelectorAll("#mine .chip"));
     cards.forEach(function (c) {
       var img = c.querySelector("img");
@@ -220,12 +221,12 @@
         sec.className = "course-section";
         // S-87: with the chip All, a section shows its first 3 matches; more than 3 adds a "See all <course>" link in the heading.
         // (A single course chip shows everything, S-89; the link's action is S-88.)
-        var capped = course === "All" && ids.length > 3;
-        sec.innerHTML = '<div class="section-head"><h2>' + esc(cn || "Other") + "</h2>" +
-          (capped ? '<button type="button" class="see-all" data-course="' + esc(cn || "Other") + '">See all ' + esc(cn || "Other") + "</button>" : "") +
+        var label = cn || "Other", capped = course === "All" && ids.length > 3, open = capped && !!expanded[label];
+        sec.innerHTML = '<div class="section-head"><h2>' + esc(label) + "</h2>" +
+          (capped ? '<button type="button" class="see-all" data-course="' + esc(label) + '" aria-expanded="' + open + '">' + (open ? "Show fewer " : "See all ") + esc(label) + "</button>" : "") +
           '</div><div class="grid"></div>';
         var g = sec.querySelector(".grid");
-        (capped ? ids.slice(0, 3) : ids).forEach(function (i) { g.appendChild(cards[i]); });
+        (capped && !open ? ids.slice(0, 3) : ids).forEach(function (i) { g.appendChild(cards[i]); });
         sections.appendChild(sec);
       });
       $count.textContent = list.length + (list.length === 1 ? " recipe" : " recipes");
@@ -246,16 +247,18 @@
         c.setAttribute("aria-pressed", on ? "true" : "false");
       });
     }
-    chips.forEach(function (c) { c.addEventListener("click", function () { course = c.dataset.c; draw(); }); });
-    mineChips.forEach(function (c) { c.addEventListener("click", function () { mine = c.dataset.m; draw(); }); });
+    chips.forEach(function (c) { c.addEventListener("click", function () { course = c.dataset.c; expanded = {}; draw(); }); });
+    mineChips.forEach(function (c) { c.addEventListener("click", function () { mine = c.dataset.m; expanded = {}; draw(); }); });
     $sort.addEventListener("change", draw);
-    $q.addEventListener("input", draw);
+    $q.addEventListener("input", function () { expanded = {}; draw(); });
     sections.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button.see-all");
+      if (b) { var k = b.dataset.course; expanded[k] = !expanded[k]; draw(); return; }
       var g = e.target.closest && e.target.closest("a[data-tag]");
-      if (g) { e.preventDefault(); $q.value = g.dataset.tag; draw(); window.scrollTo(0, 0); }
+      if (g) { e.preventDefault(); $q.value = g.dataset.tag; expanded = {}; draw(); window.scrollTo(0, 0); }
     });
     function start() {
-      course = "All"; mine = "All"; $sort.value = "name";
+      course = "All"; mine = "All"; expanded = {}; $sort.value = "name";
       $q.value = new URLSearchParams(location.search).get("q") || "";
       draw();
     }
