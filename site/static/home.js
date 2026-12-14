@@ -218,9 +218,14 @@
         if (!ids.length) return;
         var sec = document.createElement("section");
         sec.className = "course-section";
-        sec.innerHTML = '<div class="section-head"><h2>' + esc(cn || "Other") + '</h2></div><div class="grid"></div>';
+        // S-87: with the chip All, a section shows its first 3 matches; more than 3 adds a "See all <course>" link in the heading.
+        // (A single course chip shows everything, S-89; the link's action is S-88.)
+        var capped = course === "All" && ids.length > 3;
+        sec.innerHTML = '<div class="section-head"><h2>' + esc(cn || "Other") + "</h2>" +
+          (capped ? '<button type="button" class="see-all" data-course="' + esc(cn || "Other") + '">See all ' + esc(cn || "Other") + "</button>" : "") +
+          '</div><div class="grid"></div>';
         var g = sec.querySelector(".grid");
-        ids.forEach(function (i) { g.appendChild(cards[i]); });
+        (capped ? ids.slice(0, 3) : ids).forEach(function (i) { g.appendChild(cards[i]); });
         sections.appendChild(sec);
       });
       $count.textContent = list.length + (list.length === 1 ? " recipe" : " recipes");
