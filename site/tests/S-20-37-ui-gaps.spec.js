@@ -5,7 +5,7 @@ const FIX = "http://localhost:8899/";
 const REAL = "http://localhost:8888/";
 const search = (page) => page.getByRole("searchbox", { name: "Search recipes" });
 const chip = (page, c) => page.locator("#chips .chip", { hasText: new RegExp(`^${c}$`) });
-const names = (page) => page.locator("#grid .card:not([hidden]) .name").allInnerTexts();
+const names = (page) => page.locator(":is(#grid, .course-section) .card:not([hidden]) .name").allInnerTexts();
 const stub = (page) => page.addInitScript(() => {
   window.__wl = { req: 0, rel: 0 };
   Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: async () => { window.__wl.req++; const s = { released: false, release: async () => { window.__wl.rel++; }, addEventListener() {} }; window.__wl.last = s; return s; } } });
@@ -20,9 +20,9 @@ test.describe("S-02.11 and S-02.12 no request to a server of the site's own", ()
     await chip(page, "Main").tap();
     await page.getByLabel("Sort by").selectOption("site");
     await search(page).fill("pasta");
-    await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(1);
+    await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(1);
     await search(page).fill("");
-    await page.locator("#grid a.tag", { hasText: /^zesty$/ }).first().tap();
+    await page.locator(":is(#grid, #sections) a.tag", { hasText: /^zesty$/ }).first().tap();
     await expect(search(page)).toHaveValue(/zesty/i);
     expect(await names(page)).toEqual(["bravo pasta"]);
     expect(after).toEqual([]);

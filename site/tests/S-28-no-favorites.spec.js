@@ -61,7 +61,7 @@ async function stub(page, favs, favStatus = 200) {
   });
   return seen;
 }
-const names = (page) => page.locator("#grid .card:not([hidden]) .name").allTextContents();
+const names = (page) => page.locator(":is(#grid, .course-section) .card:not([hidden]) .name").allTextContents();
 
 const empty = (page) => page.locator("#none");
 
@@ -80,7 +80,7 @@ test("S-28.1: no favorites shows the title, 'No favorites yet.' and no cards (no
   await expect(empty(page)).toHaveText("No favorites yet.");
   await expect(page.locator("h1")).toHaveText("Your favorites.");
   expect((await names(page)).length).toBe(0);
-  await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(0);
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(0);
 });
 
 test("S-28.2: after a recipe is favorited, opening Favorites again shows the cards", async ({ page }) => {
@@ -98,7 +98,7 @@ test("S-28.2: after a recipe is favorited, opening Favorites again shows the car
   favs.push("r1");
   await page.goto(base + "/");
   await nav(page).getByText("Favorites").tap();
-  await expect(page.locator("#grid .card:not([hidden]) .name")).toHaveText(["Apple Pie"]);
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden]) .name")).toHaveText(["Apple Pie"]);
   await expect(empty(page)).toBeHidden();
 });
 

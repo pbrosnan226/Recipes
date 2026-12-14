@@ -159,3 +159,7 @@ details.nutr summary{font-size:20px}
 @media (prefers-color-scheme:dark){.auth .err{color:#F2B8B5}.auth input[aria-invalid]{border-color:#F2B8B5}}
 nav.main button{font:inherit}
 .mine-chips{margin-top:12px}
+/* Home sections per course (S-86) */
+.course-section{margin-bottom:48px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 20px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.section-head h2{margin:0;font-family:var(--serif);font-size:28px;font-weight:500}
