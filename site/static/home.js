@@ -220,7 +220,7 @@
         var sec = document.createElement("section");
         sec.className = "course-section";
         // S-87: with the chip All, a section shows its first 3 matches; more than 3 adds a "See all <course>" link in the heading.
-        // (A single course chip shows everything, S-89; the link's action is S-88.)
+        // (S-89: a single course chip shows that one section in full, with no link and no Other section.)
         var label = cn || "Other", capped = course === "All" && ids.length > 3, open = capped && !!expanded[label];
         sec.innerHTML = '<div class="section-head"><h2>' + esc(label) + "</h2>" +
           (capped ? '<button type="button" class="see-all" data-course="' + esc(label) + '" aria-expanded="' + open + '">' + (open ? "Show fewer " : "See all ") + esc(label) + "</button>" : "") +
