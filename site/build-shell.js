@@ -36,6 +36,7 @@ ${bodyMain}
 </main>
 <script src="/config.js"></script>
 <script src="/scale.js"></script>
+<script src="/grid.js"></script>
 <script src="/auth.js"></script>
 ${scripts}
 </body></html>
@@ -57,7 +58,7 @@ function main() {
   fs.rmSync(dist, { recursive: true, force: true });
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
-  for (const f of ["style.css", "scale.js", "auth.js", "home.js", "recipe-page.js", "create-account.js", "sign-in.js", "forgot-password.js", "reset-password.js"]) fs.copyFileSync(path.join(staticDir, f), path.join(tmp, f));
+  for (const f of ["style.css", "scale.js", "grid.js", "auth.js", "home.js", "recipe-page.js", "create-account.js", "sign-in.js", "forgot-password.js", "reset-password.js"]) fs.copyFileSync(path.join(staticDir, f), path.join(tmp, f));
   fs.cpSync(path.join(staticDir, "fonts"), path.join(tmp, "fonts"), { recursive: true });
   fs.writeFileSync(
     path.join(tmp, "config.js"),

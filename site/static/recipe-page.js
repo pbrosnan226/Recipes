@@ -316,6 +316,9 @@
     function stepListHtml(sc) {
       return sc.steps.map(function (s, i) { return '<li><span class="n">' + (i + 1) + "</span><p>" + esc(s) + "</p></li>"; }).join("\n");
     }
+    function gridHtml(sc) {
+      return window.RecipeGrid.html(window.RecipeGrid.model(sc.groups, steps), sc.steps, ingredientHtml, esc);
+    }
     var ingHtml = ingListHtml(sc);
     var stepHtml = stepListHtml(sc);
 
@@ -356,8 +359,12 @@
       (window.RecipesAuth && RecipesAuth.signedIn() ? '<div class="actions" id="actions"></div>' : "") +
       src + "</div>" +
       (r.photo_path ? '<div class="photo"><img src="' + esc(photoUrl(r.photo_path)) + '" alt="' + esc(r.name) + '"></div>' : "") +
-      '</section><section class="body"><div class="ings"><h2>Ingredients</h2><ul class="ing" id="ing">' + ingHtml + "</ul></div>" +
-      '<div class="method"><h2>Method</h2><ol class="steps" id="steps">' + stepHtml + "</ol>" +
+      '</section><div class="viewtoggle" role="group" aria-label="Recipe view">' +
+      '<button type="button" class="chip on" id="view-list" aria-pressed="true">List</button>' +
+      '<button type="button" class="chip" id="view-grid" aria-pressed="false">Grid</button></div>' +
+      '<section class="body"><div class="ings"><h2>Ingredients</h2><ul class="ing" id="ing">' + ingHtml + "</ul></div>" +
+      '<div class="method"><h2 class="mh">Method</h2><ol class="steps" id="steps">' + stepHtml + "</ol>" +
+      '<div class="gridwrap" id="gridview" tabindex="0" role="region" aria-label="Recipe grid" hidden>' + gridHtml(sc) + "</div>" +
       (items.length ? '<div class="notes"><h2>Notes</h2><ul>' + noteHtml + "</ul></div>" : "") + "</div></section>" + nutHtml;
     // S-61: the dropdown rescales the Ingredients and the amounts in the steps, in the browser (no request).
     var sel = document.getElementById("sv");
@@ -368,7 +375,20 @@
       ingEl.innerHTML = ingListHtml(next);
       Array.prototype.forEach.call(ingEl.querySelectorAll("input"), function (c, i) { c.checked = !!ticked[i]; });
       document.getElementById("steps").innerHTML = stepListHtml(next);
+      document.getElementById("gridview").innerHTML = gridHtml(next);
     });
+    // The List / Grid toggle: the grid shows the same ingredients and steps as columns, so only the layout changes.
+    var viewBtns = { list: document.getElementById("view-list"), grid: document.getElementById("view-grid") };
+    function setView(v) {
+      root.classList.toggle("view-grid", v === "grid");
+      document.getElementById("gridview").hidden = v !== "grid";
+      Object.keys(viewBtns).forEach(function (k) {
+        viewBtns[k].classList.toggle("on", k === v);
+        viewBtns[k].setAttribute("aria-pressed", k === v ? "true" : "false");
+      });
+    }
+    viewBtns.list.addEventListener("click", function () { setView("list"); });
+    viewBtns.grid.addEventListener("click", function () { setView("grid"); });
     favoriteButton(r.id);
     wantToTryButton(r.id);
     starRow(r.id);

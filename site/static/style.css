@@ -159,3 +159,18 @@ details.nutr summary{font-size:20px}
 @media (prefers-color-scheme:dark){.auth .err{color:#F2B8B5}.auth input[aria-invalid]{border-color:#F2B8B5}}
 nav.main button{font:inherit}
 .mine-chips{margin-top:12px}
+
+/* Grid view: ingredients down the side, one column per step, a band from the step that first names the ingredient */
+.viewtoggle{display:flex;gap:10px;padding:24px 0 0}
+#recipe.view-grid .ings,#recipe.view-grid #steps,#recipe.view-grid .mh{display:none}
+.gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
+.gridwrap[hidden]{display:none}
+table.grid{border-collapse:separate;border-spacing:0;min-width:100%}
+table.grid th,table.grid td{border-bottom:1px solid var(--line2);border-right:1px solid var(--line2);padding:0}
+table.grid .gstep{min-width:220px;max-width:260px;vertical-align:top;text-align:left;font-weight:400;padding:12px 14px;font-size:15px;line-height:1.45;border-bottom:1px solid var(--line)}
+table.grid .gstep .n{display:block;font-family:var(--serif);font-size:22px;color:var(--accent)}
+table.grid .ging,table.grid .corner{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;font-weight:400;min-width:170px;max-width:170px;padding:10px 12px;font-size:15px;line-height:1.35;border-right:1px solid var(--line)}
+table.grid td{height:48px;min-width:220px}
+table.grid td.on{background:var(--line)}
+table.grid td.start{box-shadow:inset 4px 0 0 var(--accent)}
+table.grid tr.ggroup th{padding:12px 12px 4px;text-align:left;font-family:var(--serif);font-size:17px;color:var(--accent);background:var(--bg);position:sticky;left:0}
