@@ -25,7 +25,7 @@
 
   // steps: the scaled step texts; label(row) returns the ingredient cell's HTML; esc escapes text.
   function html(m, steps, label, esc) {
-    var out = '<table class="grid"><thead><tr><th scope="col" class="corner"><span class="sr">Ingredient</span></th>';
+    var out = '<table class="rgrid"><thead><tr><th scope="col" class="corner"><span class="sr">Ingredient</span></th>';
     steps.forEach(function (s, i) {
       out += '<th scope="col" class="gstep"><span class="n">' + (i + 1) + "</span><span class=\"t\">" + esc(s) + "</span></th>";
     });
