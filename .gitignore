@@ -7,3 +7,21 @@ supabase/.temp/
 
 # Local Netlify folder
 .netlify
+
+# Database backups and local data dumps
+backups/
+
+# Secrets and environment files
+.env
+.env.*
+
+# Backup, temp and log files
+*.bak
+*.orig
+*.swp
+*~
+*.log
+
+# Local tool state
+supabase/.branches/
+site/.netlify/
