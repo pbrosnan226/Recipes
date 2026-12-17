@@ -53,14 +53,14 @@ async function stub(page, opts = {}) {
     return route.fulfill({ status: 200, json: [], headers: cors });
   });
 }
-const names = (page) => page.locator("#grid .card:not([hidden]) .name").allTextContents();
+const names = (page) => page.locator(":is(#grid, .course-section) .card:not([hidden]) .name").allTextContents();
 
 test("S-67.1/.2/.4/.5: Visitor sorts by average, ties and no-ratings by name", async ({ page }) => {
   await stub(page);
   await page.goto(base + "/");
   await expect(page.locator("#sort option")).toHaveText(["Name", "Site", "Rating"]);
   await page.locator("#sort").selectOption("rating");
-  expect(await names(page)).toEqual(["apple Pie", "Donut", "Banana Bread", "Cake", "Eggs", "Flan"]);
+  expect(await names(page)).toEqual(["apple Pie", "Donut", "Cake", "Eggs", "Flan", "Banana Bread"]);
 });
 
 test("S-67.3/.6/.7: Member sorts by own rating, unrated last, kept through search and chips", async ({ page }) => {
@@ -68,10 +68,10 @@ test("S-67.3/.6/.7: Member sorts by own rating, unrated last, kept through searc
   await stub(page);
   await page.goto(base + "/");
   await page.locator("#sort").selectOption("rating");
-  expect(await names(page)).toEqual(["Banana Bread", "Cake", "apple Pie", "Donut", "Eggs", "Flan"]);
+  expect(await names(page)).toEqual(["Cake", "apple Pie", "Donut", "Eggs", "Flan", "Banana Bread"]);
   await page.locator("#q").fill("a");
   await expect(page.locator("#sort")).toHaveValue("rating");
-  expect(await names(page)).toEqual(["Banana Bread", "Cake", "apple Pie", "Flan"]);
+  expect(await names(page)).toEqual(["Cake", "apple Pie", "Flan", "Banana Bread"]);
   await page.locator("#q").fill("");
   await page.locator("#chips .chip", { hasText: "Dessert" }).tap();
   await expect(page.locator("#sort")).toHaveValue("rating");
@@ -82,5 +82,5 @@ test("S-67: if the rating data failed to load, Rating sort still works (all by n
   await stub(page, { sumStatus: 500 });
   await page.goto(base + "/");
   await page.locator("#sort").selectOption("rating");
-  expect(await names(page)).toEqual(["apple Pie", "Banana Bread", "Cake", "Donut", "Eggs", "Flan"]);
+  expect(await names(page)).toEqual(["apple Pie", "Cake", "Donut", "Eggs", "Flan", "Banana Bread"]);
 });

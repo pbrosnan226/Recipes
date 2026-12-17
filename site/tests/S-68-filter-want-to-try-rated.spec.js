@@ -55,13 +55,13 @@ async function stub(page, opts = {}) {
   return reqs;
 }
 const signIn = (page) => page.addInitScript((s) => localStorage.setItem("recipes.session", JSON.stringify(s)), session);
-const names = (page) => page.locator("#grid .card:not([hidden]) .name").allTextContents();
+const names = (page) => page.locator(":is(#grid, .course-section) .card:not([hidden]) .name").allTextContents();
 const mine = (page, n) => page.locator("#mine .chip", { hasText: n });
 
 test("S-70.1: a Visitor gets no second row and no personal requests", async ({ page }) => {
   const reqs = await stub(page);
   await page.goto(base + "/");
-  await expect(page.locator("#grid .card").first()).toBeVisible();
+  await expect(page.locator(":is(#grid, .course-section) .card").first()).toBeVisible();
   await expect(page.locator("#mine")).toHaveCount(0);
   expect(reqs.filter((u) => /rating\?|want_to_try/.test(u))).toEqual([]);
 });
@@ -73,22 +73,22 @@ test("S-68.1-.5/.9/.10: Member filters, combined with course, search and sort", 
   await expect(page.locator("#mine .chip")).toHaveText(["All", "Want to try", "Rated"]);
   await expect(mine(page, "All")).toHaveAttribute("aria-pressed", "true");
   await mine(page, "Want to try").tap();
-  expect(await names(page)).toEqual(["Banana Bread", "Cake"]);
+  expect(await names(page)).toEqual(["Cake", "Banana Bread"]);
   await expect(page.locator("#count")).toHaveText("2 recipes");
   await mine(page, "Rated").tap();
-  expect(await names(page)).toEqual(["Apple Pie", "Cake"]);
+  expect(await names(page)).toEqual(["Cake", "Apple Pie"]);
   await page.locator("#chips .chip", { hasText: "Dessert" }).tap();
   expect(await names(page)).toEqual(["Apple Pie"]);
   await expect(page.locator("#count")).toHaveText("1 recipe");
   await page.locator("#chips .chip", { hasText: "All" }).tap();
   await page.locator("#q").fill("e");
   await page.locator("#sort").selectOption("rating");
-  expect(await names(page)).toEqual(["Apple Pie", "Cake"]);
+  expect(await names(page)).toEqual(["Cake", "Apple Pie"]);
   await expect(page.locator("#q")).toHaveValue("e");
   await mine(page, "All").tap();
-  expect(await names(page)).toEqual(["Apple Pie", "Cake", "Banana Bread"]);
+  expect(await names(page)).toEqual(["Cake", "Apple Pie", "Banana Bread"]);
   await page.locator("#q").fill("");
-  expect(await names(page)).toEqual(["Apple Pie", "Cake", "Banana Bread", "Donut"]);
+  expect(await names(page)).toEqual(["Cake", "Donut", "Apple Pie", "Banana Bread"]);
   expect(new URL(page.url()).pathname).toBe("/");
 });
 

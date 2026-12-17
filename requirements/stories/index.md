@@ -15,6 +15,12 @@ S-01 to S-12 are built and are amended for the 2026-11-14 redesign (changed crit
 | 4 | [S-62 Search the recipe list by ingredient](S-62-search-the-recipe-list-by-ingredient.md) (new 2026-11-13) | [Home](../mockups/home.html) |
 | 5 | [S-08 Filter the recipe list by a tag](S-08-filter-the-list-by-a-tag.md) (changed) | [Home](../mockups/home.html) |
 | 7 | [S-55 Try again when the recipes can't be loaded](S-55-try-again-when-the-recipes-cant-be-loaded.md) (new 2026-11-13) | [Home](../mockups/home.html) (failure state not mocked up) |
+| 1a, 1g | [S-86 Group the recipes in a section per course](S-86-group-the-recipes-in-a-section-per-course.md) (new 2026-12-13) | Home (layout reference: [home-courses.html](../mockups/home-courses.html), Option B; not a formal mockup) |
+| 1b | [S-87 Show the first 3 recipes of each section](S-87-show-the-first-3-recipes-of-each-section.md) (new 2026-12-13) | Home (same layout reference) |
+| 1b, 1f | [S-88 See all and Show fewer in a section](S-88-see-all-and-show-fewer-in-a-section.md) (new 2026-12-13) | Home (same layout reference) |
+| 1c, 2 | [S-89 Show one course in full with its chip](S-89-show-one-course-in-full-with-its-chip.md) (new 2026-12-13) | Home (same layout reference) |
+| 1d, 1f, 4, 5 | [S-90 Keep the sections when searching](S-90-keep-the-sections-when-searching.md) (new 2026-12-13) | Home (same layout reference) |
+| 1e, 1f, 3 | [S-91 Sort inside the sections and count the total](S-91-sort-inside-the-sections-and-count-the-total.md) (new 2026-12-13) | Home (same layout reference) |
 | Without JavaScript | [S-56 Tell a Visitor without JavaScript to turn it on](S-56-tell-a-visitor-without-javascript-to-turn-it-on.md) (new 2026-11-13) | [Home](../mockups/home.html), [Recipe](../mockups/recipe.html) (state not mocked up) |
 
 ## [W-02 View a recipe](../workflows/W-02-view-a-recipe.html)
@@ -58,6 +64,9 @@ Step 9 (the Owner opens the site) is the Owner's, outside every story; S-54.5 an
 | 5, 7 | [S-52 Keep the recipe without a photo and tell the Owner](S-52-keep-the-recipe-without-a-photo-and-tell-the-owner.md) (new 2026-11-13) | None |
 | Course | [S-34 Give new recipes a course](S-34-give-new-recipes-a-course.md) (changed 2026-11-13) | None |
 | Rules the Extractor follows | [S-53 Update the extraction wording for the database](S-53-update-the-extraction-wording-for-the-database.md) (new 2026-11-13; supersedes [S-16](S-16-update-the-extraction-wording-for-stored-photos.md)) | None |
+| Tag rules | [S-81 Follow the tag rules when adding a recipe](S-81-follow-the-tag-rules-when-adding-a-recipe.md) (new 2026-11-14) | None |
+| 3, 8 (tags) | [S-82 Check a recipe's tags before saving](S-82-check-a-recipes-tags-before-saving.md) (new 2026-11-14; extends S-48) | None |
+| Before 4 | [S-83 List the existing tags](S-83-list-the-existing-tags.md) (new 2026-11-14) | None |
 | Superseded 2026-11-13 | [S-14 Save a recipe's photo when adding a recipe](S-14-save-a-recipes-photo.md): by S-48 to S-52 | None |
 | Superseded 2026-11-13 | [S-15 Save the recipe without a photo when the download fails](S-15-tell-the-owner-when-a-photo-cant-be-downloaded.md): by S-52 | None |
 
@@ -67,6 +76,12 @@ Step 9 (the Owner opens the site) is the Owner's, outside every story; S-54.5 an
 | 1, 2 | [S-17 List the existing photo links and get the Owner's confirmation](S-17-list-the-existing-photo-links-and-confirm.md) | None |
 | 3 to 6 | [S-18 Download the existing photos and replace the links](S-18-download-the-existing-photos-and-replace-the-links.md) | None |
 | 6, 7 | [S-19 Report the converted photos and the failures](S-19-report-the-converted-photos-and-failures.md) | None |
+
+## [W-15 Clean up the recipe tags](../workflows/W-15-clean-up-the-recipe-tags.html) (one time, new 2026-11-14)
+| Step | Story | Screens |
+|---|---|---|
+| 1, 2, 5 | [S-84 Propose the tag cleanup and get the Owner's confirmation](S-84-propose-the-tag-cleanup-and-get-the-owners-confirmation.md) (new 2026-11-14) | None |
+| 3, 4, 5 | [S-85 Apply the confirmed tag cleanup and report](S-85-apply-the-confirmed-tag-cleanup-and-report.md) (new 2026-11-14) | None |
 
 ## Sign-in, accounts and favorites (back in scope 2026-11-14)
 The sign-in, Create account, Forgot password and Reset password pages have no mockups: the Owner chose to skip them (answer 102). Workout's screens and wording are the reference. S-22 and S-23 (email-link sign-in) were never written and stay unused. The Supabase settings rule for the build is S-64.

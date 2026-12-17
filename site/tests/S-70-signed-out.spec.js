@@ -65,12 +65,12 @@ const personal = (u) => /rating\?|want_to_try/.test(u) && !u.includes("recipe_ra
 test("S-70.1/.2/.4: signed-out Home has no second row, no own rating or badge, no personal requests; average shown", async ({ page }) => {
   const reqs = await stub(page);
   await page.goto(base + "/");
-  await expect(page.locator("#grid .card").first()).toBeVisible();
+  await expect(page.locator(":is(#grid, .course-section) .card").first()).toBeVisible();
   await expect(page.locator("#mine")).toHaveCount(0);
-  await expect(page.locator("#grid .rating.mine")).toHaveCount(0);
-  await expect(page.locator("#grid .badge")).toHaveCount(0);
-  await expect(page.locator("#grid")).not.toContainText("Your rating");
-  await expect(page.locator("#grid .card .rating").first()).toHaveText("4.5 (3)");
+  await expect(page.locator(":is(#grid, #sections) .rating.mine")).toHaveCount(0);
+  await expect(page.locator(":is(#grid, #sections) .badge")).toHaveCount(0);
+  await expect(page.locator(":is(#grid, #sections)")).not.toContainText("Your rating");
+  await expect(page.locator(":is(#grid, .course-section) .card .rating").first()).toHaveText("4.5 (3)");
   expect(reqs.filter(personal)).toEqual([]);
 });
 
@@ -93,7 +93,7 @@ test("S-70.5 (Home part): a signed-in Member sees the second row, own rating and
   await stub(page);
   await page.goto(base + "/");
   await expect(page.locator("#mine .chip")).toHaveText(["All", "Want to try", "Rated"]);
-  await expect(page.locator("#grid .rating.mine")).toHaveText("Your rating: 4.0");
+  await expect(page.locator(":is(#grid, #sections) .rating.mine")).toHaveText("Your rating: 4.0");
 });
 
 test("S-70.5 (Recipe part): a signed-in Member sees Want to try and the star row; Remove rating only when rated", async ({ page }) => {
