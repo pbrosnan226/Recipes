@@ -46,7 +46,7 @@ test.beforeAll(async () => {
 test.afterAll(() => server && server.close());
 
 const isRest = (u) => u.startsWith(URL_ + "/rest/v1/");
-const names = (page) => page.locator("#grid .card:not([hidden]) .name").allInnerTexts();
+const names = (page) => page.locator(":is(#grid, .course-section) .card:not([hidden]) .name").allInnerTexts();
 const cmp = (x, y) => x.toLowerCase().localeCompare(y.toLowerCase(), "en");
 const stub = async (page, { recipes = live.recipes, courses = live.courses, delay = 0, fail = false } = {}) => {
   await page.route(URL_ + "/rest/v1/**", async (route) => {
@@ -115,11 +115,12 @@ test("S-55.4 recipes load after Try again: Home as S-54.2, message gone", async 
   await expect(tryBtn(page)).toBeVisible();
   state.mode = "ok";
   await tryBtn(page).tap();
-  await expect(page.locator("#grid .card")).toHaveCount(live.recipes.length);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(live.recipes.length);
   await expect(failMsg(page)).toHaveCount(0);
   await expect(tryBtn(page)).toHaveCount(0);
   const n = await names(page);
-  expect(n).toEqual([...n].sort(cmp));
+  const secs = await page.locator(".course-section").evaluateAll((s) => s.map((x) => [...x.querySelectorAll(".card .name")].map((n) => n.textContent)));
+  for (const sec of secs) expect(sec).toEqual([...sec].sort(cmp)); // A to Z inside each course section (S-86)
   await expect(page.locator("#chips .chip.on")).toHaveText("All");
   await expect(page.getByLabel("Sort by")).toHaveValue("name");
   await expect(page.getByRole("searchbox", { name: "Search recipes" })).toHaveValue("");
@@ -139,7 +140,7 @@ test("S-55.5 still failing after Try again: message and button remain, and can b
   await expect(page.locator(".card")).toHaveCount(0);
   state.mode = "ok";
   await tryBtn(page).tap();
-  await expect(page.locator("#grid .card")).toHaveCount(live.recipes.length);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(live.recipes.length);
 });
 
 test("S-55.6 header still shows while the message shows, and after Try again", async ({ page }) => {

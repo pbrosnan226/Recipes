@@ -15,6 +15,12 @@ S-01 to S-12 are built and are amended for the 2026-11-14 redesign (changed crit
 | 4 | [S-62 Search the recipe list by ingredient](S-62-search-the-recipe-list-by-ingredient.md) (new 2026-11-13) | [Home](../mockups/home.html) |
 | 5 | [S-08 Filter the recipe list by a tag](S-08-filter-the-list-by-a-tag.md) (changed) | [Home](../mockups/home.html) |
 | 7 | [S-55 Try again when the recipes can't be loaded](S-55-try-again-when-the-recipes-cant-be-loaded.md) (new 2026-11-13) | [Home](../mockups/home.html) (failure state not mocked up) |
+| 1a, 1g | [S-86 Group the recipes in a section per course](S-86-group-the-recipes-in-a-section-per-course.md) (new 2026-12-13) | Home (layout reference: [home-courses.html](../mockups/home-courses.html), Option B; not a formal mockup) |
+| 1b | [S-87 Show the first 3 recipes of each section](S-87-show-the-first-3-recipes-of-each-section.md) (new 2026-12-13) | Home (same layout reference) |
+| 1b, 1f | [S-88 See all and Show fewer in a section](S-88-see-all-and-show-fewer-in-a-section.md) (new 2026-12-13) | Home (same layout reference) |
+| 1c, 2 | [S-89 Show one course in full with its chip](S-89-show-one-course-in-full-with-its-chip.md) (new 2026-12-13) | Home (same layout reference) |
+| 1d, 1f, 4, 5 | [S-90 Keep the sections when searching](S-90-keep-the-sections-when-searching.md) (new 2026-12-13) | Home (same layout reference) |
+| 1e, 1f, 3 | [S-91 Sort inside the sections and count the total](S-91-sort-inside-the-sections-and-count-the-total.md) (new 2026-12-13) | Home (same layout reference) |
 | Without JavaScript | [S-56 Tell a Visitor without JavaScript to turn it on](S-56-tell-a-visitor-without-javascript-to-turn-it-on.md) (new 2026-11-13) | [Home](../mockups/home.html), [Recipe](../mockups/recipe.html) (state not mocked up) |
 
 ## [W-02 View a recipe](../workflows/W-02-view-a-recipe.html)

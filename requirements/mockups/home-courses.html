@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home, cards by course</title><link rel="stylesheet" href="style.css"><script src="mock.js"></script>
+<style>
+.opt{display:flex;gap:10px;margin:28px 0 8px;align-items:center;font-size:15px;color:var(--muted)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px;margin-top:24px}
+.ccard{display:flex;flex-direction:column;gap:12px;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--text);font:inherit}
+.ccard .photo{aspect-ratio:3/2}
+.ccard .cname{font-family:var(--serif);font-size:30px;line-height:1.1}
+.ccard .cnum{font-size:15px;color:var(--muted)}
+.ccard:hover .cname{text-decoration:underline}
+.sec{margin-top:48px}
+.sec h2{font-family:var(--serif);font-weight:400;font-size:34px;margin:0}
+.sec .shead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.sec .shead button{background:none;border:0;color:var(--accent);font:500 15px var(--sans);cursor:pointer;text-decoration:underline}
+.note{font-size:13px;color:var(--muted);margin-top:40px}
+@media(max-width:700px){.ccard .cname{font-size:26px}.sec h2{font-size:28px}}
+</style></head>
+<body data-auth="in">
+<div class="mockbar"><b>Home, cards by course</b>
+<span>Two layouts to compare</span>
+<a href="home.html">Current home</a><a href="index.html">Mockups index</a><span class="spacer"></span><button id="authToggle" type="button"></button></div>
+
+<header class="hdr">
+<a class="logo" href="home.html">Recipes</a>
+<nav class="main">
+<a class="on" href="home-courses.html">Browse</a>
+<a data-show="in" href="home.html?view=fav">Favorites</a>
+<a class="signin" data-show="out" href="#">Sign in</a>
+<a data-show="in" data-signout href="#">Sign out</a>
+</nav>
+</header>
+
+<main>
+<div class="top">
+<h1>Everything we cook.</h1>
+<label for="q" style="position:absolute;left:-9999px">Search recipes</label>
+<input id="q" class="search" type="search" placeholder="Search by name, site, tag or ingredient">
+<div class="row"><div class="chips" id="chips"></div></div>
+</div>
+
+<div class="opt">Layout:
+<div class="chips"><button class="chip on" id="oa" type="button">A. Course cards</button><button class="chip" id="ob" type="button">B. Grouped by course</button></div></div>
+
+<div id="viewA">
+<div class="cgrid" id="cgrid"></div>
+<p class="count" id="countA"></p>
+<div class="grid" id="gridA"></div>
+</div>
+<div id="viewB" hidden></div>
+<p class="empty" id="none" hidden>Nothing matches that. Try another word.</p>
+<p class="note">Example data only. Recipes marked * are made up to fill the Side and Sauce courses.</p>
+</main>
+
+<script>
+var R=[
+{name:"French Toast",course:"Breakfast",tags:["recipe"],href:"recipe.html",s:"Serious Eats"},
+{name:"Chickpea Curry",course:"Main",tags:["recipe","curry"],s:"A Couple Cooks"},
+{name:"Broccoli Cheddar Soup",course:"Soup",tags:["recipe"],s:"Serious Eats"},
+{name:"Apple Pie",course:"Dessert",tags:["recipe"],s:"Sally's Baking Addiction"},
+{name:"Pancakes *",course:"Breakfast",tags:["recipe"],s:""},
+{name:"Roast Chicken *",course:"Main",tags:["recipe"],s:""},
+{name:"Garlic Green Beans *",course:"Side",tags:["recipe"],s:""},
+{name:"Tomato Soup *",course:"Soup",tags:["recipe"],s:""},
+{name:"Brownies *",course:"Dessert",tags:["recipe"],s:""},
+{name:"Chimichurri *",course:"Sauce",tags:["recipe"],s:""}];
+var C=["Breakfast","Main","Side","Soup","Dessert","Sauce"];
+var course="All",layout="A",$q=document.getElementById("q");
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function match(r){var t=$q.value.trim().toLowerCase();return(course==="All"||r.course===course)&&(!t||(r.name+" "+r.s+" "+r.tags.join(" ")).toLowerCase().indexOf(t)>-1)}
+function card(r){var o=r.href?' href="'+r.href+'"':'';
+ return '<div class="card"><a'+o+'><div class="photo" role="img" aria-label="Photo placeholder for '+esc(r.name)+'">Photo</div></a><div class="meta"><span class="eyebrow">'+r.course+'</span><a'+o+' class="name">'+esc(r.name)+'</a><div class="tags">'+r.tags.map(function(g){return '<span class="tag">'+g+'</span>'}).join("")+'</div></div></div>'}
+function draw(){
+ document.getElementById("chips").innerHTML=["All"].concat(C).map(function(c){return '<button type="button" class="chip'+(c===course?' on':'')+'" data-c="'+c+'">'+c+'</button>'}).join("");
+ document.getElementById("oa").className="chip"+(layout==="A"?" on":"");
+ document.getElementById("ob").className="chip"+(layout==="B"?" on":"");
+ document.getElementById("viewA").hidden=layout!=="A";
+ document.getElementById("viewB").hidden=layout!=="B";
+ var L=R.filter(match);
+ if(layout==="A"){
+  var browsing=course==="All"&&!$q.value.trim();
+  document.getElementById("cgrid").hidden=!browsing;
+  document.getElementById("cgrid").innerHTML=C.map(function(c,i){var n=R.filter(function(r){return r.course===c}).length;
+   return '<button type="button" class="ccard" data-c="'+c+'"><div class="photo" style="background:var(--tint'+(i%4+1)+')">Photo</div><span class="cname">'+c+'</span><span class="cnum">'+n+(n===1?' recipe':' recipes')+'</span></button>'}).join("");
+  document.getElementById("countA").hidden=browsing;
+  document.getElementById("countA").textContent=L.length+(L.length===1?" recipe":" recipes");
+  document.getElementById("gridA").innerHTML=browsing?"":L.map(card).join("");
+ }else{
+  document.getElementById("viewB").innerHTML=C.map(function(c){
+   var all=L.filter(function(r){return r.course===c});if(!all.length)return"";
+   return '<section class="sec"><div class="shead"><h2>'+c+'</h2>'+(all.length>3||course==="All"?'<button type="button" data-c="'+c+'">See all '+c.toLowerCase()+'</button>':'')+'</div><div class="grid">'+(course===c?all:all.slice(0,3)).map(card).join("")+'</div></section>'}).join("");
+ }
+ document.getElementById("none").hidden=L.length>0;
+}
+document.getElementById("chips").onclick=function(e){if(e.target.dataset.c){course=e.target.dataset.c;draw()}};
+document.getElementById("cgrid").onclick=function(e){var b=e.target.closest("[data-c]");if(b){course=b.dataset.c;draw();window.scrollTo(0,0)}};
+document.getElementById("viewB").onclick=function(e){if(e.target.dataset.c){course=e.target.dataset.c;draw();window.scrollTo(0,0)}};
+document.getElementById("oa").onclick=function(){layout="A";draw()};
+document.getElementById("ob").onclick=function(){layout="B";draw()};
+$q.oninput=draw;
+document.addEventListener("DOMContentLoaded",draw);
+</script>
+</body></html>

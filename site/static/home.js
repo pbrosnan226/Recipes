@@ -160,14 +160,15 @@
     // No favorites at all (S-28) gets its own message; a chip or search that leaves none is "Nothing matches that."
     var noneText = favMode && !rows.length ? "No favorites yet." : "Nothing matches that. Try another word.";
     root.innerHTML =
-      '<p class="count" id="count" aria-live="polite"></p><div class="grid" id="grid">' + cardHtml + "</div>" +
+      '<p class="count" id="count" aria-live="polite"></p><div id="sections"></div><div id="cardstore" hidden>' + cardHtml + "</div>" +
       '<p class="empty" id="none" hidden>' + noneText + "</p>";
 
-    var cards = Array.prototype.slice.call(root.querySelectorAll("#grid .card"));
-    var grid = document.getElementById("grid"), $q = document.getElementById("q"), $sort = document.getElementById("sort");
+    var cards = Array.prototype.slice.call(root.querySelectorAll("#cardstore .card"));
+    var sections = document.getElementById("sections"), $q = document.getElementById("q"), $sort = document.getElementById("sort");
     var $count = document.getElementById("count"), $none = document.getElementById("none");
     var chips = Array.prototype.slice.call(document.querySelectorAll("#chips .chip"));
     var course = "All", mine = "All";
+    var expanded = {}; // S-88: sections opened with See all, by course name; kept on Sort by, cleared by search, tag, chips and reload
     var mineChips = Array.prototype.slice.call(document.querySelectorAll("#mine .chip"));
     cards.forEach(function (c) {
       var img = c.querySelector("img");
@@ -208,8 +209,26 @@
         }
         return cmp(A.name, B.name);
       });
-      cards.forEach(function (c) { c.hidden = true; });
-      list.forEach(function (i) { cards[i].hidden = false; grid.appendChild(cards[i]); });
+      // S-86: one section per course in chip order, then "Other" for recipes with no course; empty ones are left out.
+      // Each card is moved into its section's grid; unused cards go back to the hidden store.
+      var store = document.getElementById("cardstore");
+      cards.forEach(function (c) { store.appendChild(c); });
+      sections.innerHTML = "";
+      courses.concat([""]).forEach(function (cn) {
+        var ids = list.filter(function (i) { return rows[i].course === cn || (cn === "" && courses.indexOf(rows[i].course) < 0); });
+        if (!ids.length) return;
+        var sec = document.createElement("section");
+        sec.className = "course-section";
+        // S-87: with the chip All, a section shows its first 3 matches; more than 3 adds a "See all <course>" link in the heading.
+        // (S-89: a single course chip shows that one section in full, with no link and no Other section.)
+        var label = cn || "Other", capped = course === "All" && ids.length > 3, open = capped && !!expanded[label];
+        sec.innerHTML = '<div class="section-head"><h2>' + esc(label) + "</h2>" +
+          (capped ? '<button type="button" class="see-all" data-course="' + esc(label) + '" aria-expanded="' + open + '">' + (open ? "Show fewer " : "See all ") + esc(label) + "</button>" : "") +
+          '</div><div class="grid"></div>';
+        var g = sec.querySelector(".grid");
+        (capped && !open ? ids.slice(0, 3) : ids).forEach(function (i) { g.appendChild(cards[i]); });
+        sections.appendChild(sec);
+      });
       $count.textContent = list.length + (list.length === 1 ? " recipe" : " recipes");
       $none.hidden = list.length > 0;
       if (!list.length && !(favMode && !rows.length)) {
@@ -228,16 +247,18 @@
         c.setAttribute("aria-pressed", on ? "true" : "false");
       });
     }
-    chips.forEach(function (c) { c.addEventListener("click", function () { course = c.dataset.c; draw(); }); });
-    mineChips.forEach(function (c) { c.addEventListener("click", function () { mine = c.dataset.m; draw(); }); });
+    chips.forEach(function (c) { c.addEventListener("click", function () { course = c.dataset.c; expanded = {}; draw(); }); });
+    mineChips.forEach(function (c) { c.addEventListener("click", function () { mine = c.dataset.m; expanded = {}; draw(); }); });
     $sort.addEventListener("change", draw);
-    $q.addEventListener("input", draw);
-    grid.addEventListener("click", function (e) {
+    $q.addEventListener("input", function () { expanded = {}; draw(); });
+    sections.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button.see-all");
+      if (b) { var k = b.dataset.course; expanded[k] = !expanded[k]; draw(); return; }
       var g = e.target.closest && e.target.closest("a[data-tag]");
-      if (g) { e.preventDefault(); $q.value = g.dataset.tag; draw(); window.scrollTo(0, 0); }
+      if (g) { e.preventDefault(); $q.value = g.dataset.tag; expanded = {}; draw(); window.scrollTo(0, 0); }
     });
     function start() {
-      course = "All"; mine = "All"; $sort.value = "name";
+      course = "All"; mine = "All"; expanded = {}; $sort.value = "name";
       $q.value = new URLSearchParams(location.search).get("q") || "";
       draw();
     }

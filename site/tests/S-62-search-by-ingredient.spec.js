@@ -57,7 +57,7 @@ test.beforeAll(async () => {
 test.afterAll(() => server && server.close());
 
 const isRest = (u) => u.startsWith(URL_ + "/rest/v1/");
-const names = (page) => page.locator("#grid .card:not([hidden]) .name").allInnerTexts();
+const names = (page) => page.locator(":is(#grid, .course-section) .card:not([hidden]) .name").allInnerTexts();
 const cmp = (x, y) => x.toLowerCase().localeCompare(y.toLowerCase(), "en");
 const stub = async (page, { recipes = live.recipes, courses = live.courses, delay = 0, fail = false } = {}) => {
   await page.route(URL_ + "/rest/v1/**", async (route) => {
@@ -73,8 +73,10 @@ const rec = (name, extra = {}) => ({ name, slug: name.toLowerCase().replace(/\s+
 const searchbox = (page) => page.getByRole("searchbox", { name: "Search recipes" });
 const matchBase = (r, t) => [r.name, r.site, ...r.tags].some((f) => f && f.toLowerCase().includes(t));
 const matchIng = (r, t) => r.ings.some((i) => !i.hidden && (i.name || "").toLowerCase().includes(t));
+// S-86: cards are grouped in a section per course (chip order, then Other); inside a section, A to Z
+const courseRank = (r) => { const i = live.courses.findIndex((c) => c.name === r.course); return i < 0 ? live.courses.length : i; };
 const expectedNames = (t, extra = () => true) =>
-  live.full.filter((r) => extra(r) && (matchBase(r, t) || matchIng(r, t))).map((r) => r.name).sort(cmp);
+  live.full.filter((r) => extra(r) && (matchBase(r, t) || matchIng(r, t))).sort((a, b) => courseRank(a) - courseRank(b) || cmp(a.name, b.name)).map((r) => r.name);
 // a word that is in some ingredient's name but in no recipe's name, site or tags: only ingredient matching can find it
 const ingredientOnlyWords = () => {
   const words = new Set();
@@ -83,7 +85,7 @@ const ingredientOnlyWords = () => {
 };
 const open = async (page) => {
   await page.goto(base);
-  await expect(page.locator("#grid .card")).toHaveCount(live.recipes.length);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(live.recipes.length);
 };
 const dataFor = (url, recipes) => {
   // emulate PostgREST: recipe_ingredient.hidden=eq.false drops hidden embedded rows
@@ -109,7 +111,7 @@ test("S-62.1 typing an ingredient name shows every recipe with such an ingredien
   for (const w of [...only.slice(0, 5), only[only.length - 1], ...mixed]) {
     await q.fill(w);
     const want = expectedNames(w);
-    await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(want.length);
+    await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(want.length);
     expect(await names(page), w).toEqual(want);
   }
   // as the Visitor types, each keystroke updates the cards
@@ -135,14 +137,14 @@ test("S-62.2 ingredient match ignores upper and lower case", async ({ page }) =>
   const q = searchbox(page);
   for (const v of [w, w.toUpperCase(), w[0].toUpperCase() + w.slice(1), w.split("").map((c, i) => (i % 2 ? c : c.toUpperCase())).join("")]) {
     await q.fill(v);
-    await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(want.length);
+    await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(want.length);
     expect(await names(page), v).toEqual(want);
   }
   // an ingredient stored with capitals is found by lower-case text
   await page.unroute(URL_ + "/rest/v1/**").catch(() => {});
   await stubIng(page, [{ ...rec("Plain Dish"), recipe_ingredient: [ing("Saffron THREADS")] }, { ...rec("Other Dish"), recipe_ingredient: [ing("water")] }]);
   await page.reload();
-  await expect(page.locator("#grid .card")).toHaveCount(2);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(2);
   for (const v of ["saffron threads", "SAFFRON", "sAfFrOn thr"]) {
     await q.fill(v);
     expect(await names(page), v).toEqual(["Plain Dish"]);
@@ -171,7 +173,7 @@ test("S-62.3 an ingredient marked hidden is not matched", async ({ page }) => {
     { ...rec("Charlie Dish"), recipe_ingredient: [ing("Hidden Truffle", { hidden: true })] },
   ]);
   await page.reload();
-  await expect(page.locator("#grid .card")).toHaveCount(3);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(3);
   const q = searchbox(page);
   await q.fill("saffron");
   expect(await names(page)).toEqual(["Bravo Dish"]);
@@ -213,7 +215,7 @@ test("S-62.4 only the ingredient's name is searched", async ({ page }) => {
     { ...rec("Charlie Dish"), recipe_ingredient: [ing("zorbwort oil")] },
   ]);
   await page.reload();
-  await expect(page.locator("#grid .card")).toHaveCount(3);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(3);
   for (const w of ["zorbcup", "butterwort", "2.75", "quuxcrust", "plinthwort", "notewort", "2 zorb"]) {
     await q.fill(w);
     expect(await names(page), w).toEqual([]);
@@ -237,7 +239,7 @@ test("S-62.5 ingredient search combines with the course chip and Sort by", async
   for (const c of courses) {
     await page.locator("#chips .chip", { hasText: new RegExp(`^${c}$`) }).tap();
     const want = expectedNames(w, (r) => r.course === c);
-    await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(want.length);
+    await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(want.length);
     expect(await names(page), c).toEqual(want);
     // typing after choosing the chip keeps the chip
     await q.fill(w.toUpperCase());
@@ -256,6 +258,7 @@ test("S-62.5 ingredient search combines with the course chip and Sort by", async
   await page.getByLabel("Sort by").selectOption("site");
   const sites = live.full.filter((r) => matchBase(r, w) || matchIng(r, w));
   sites.sort((a, b) => {
+    if (courseRank(a) !== courseRank(b)) return courseRank(a) - courseRank(b);
     if (!a.site !== !b.site) return !a.site ? 1 : -1;
     if (a.site) { const c = cmp(a.site, b.site); if (c) return c; }
     return cmp(a.name, b.name);
@@ -287,12 +290,12 @@ test("S-62.6 count and the nothing-matches message follow the cards", async ({ p
   const n = expectedNames(many).length;
   await q.fill(many);
   await expect(page.locator("#count")).toHaveText(`${n} recipes`);
-  await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(n);
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(n);
   await expect(none).toBeHidden();
   await q.fill("zzzqqq");
   await expect(page.locator("#count")).toHaveText("0 recipes");
   await expect(none).toBeVisible();
-  await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(0);
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(0);
   await q.fill(many.toUpperCase());
   await expect(page.locator("#count")).toHaveText(`${n} recipes`);
   await expect(none).toBeHidden();
@@ -303,7 +306,7 @@ test("S-62.6 count and the nothing-matches message follow the cards", async ({ p
   await page.unroute(URL_ + "/rest/v1/**").catch(() => {});
   await stubIng(page, [{ ...rec("Alpha Dish"), recipe_ingredient: [ing("kale", { unit_singular: "bunchwort" })] }, rec("Bravo Dish")]);
   await page.reload();
-  await expect(page.locator("#grid .card")).toHaveCount(2);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(2);
   await q.fill("kale");
   await expect(page.locator("#count")).toHaveText("1 recipe");
   await q.fill("bunchwort");

@@ -1,5 +1,6 @@
 {
   "enabledCssSnippets": [
     "table-lines"
-  ]
+  ],
+  "showRibbon": true
 }

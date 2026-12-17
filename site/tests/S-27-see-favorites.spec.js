@@ -61,7 +61,7 @@ async function stub(page, favs, favStatus = 200) {
   });
   return seen;
 }
-const names = (page) => page.locator("#grid .card:not([hidden]) .name").allTextContents();
+const names = (page) => page.locator(":is(#grid, .course-section) .card:not([hidden]) .name").allTextContents();
 
 test("S-27.1-2, 7, 8: titled page, only my favorites, a gone recipe is skipped, own sign-in sent", async ({ page }) => {
   await signedIn(page);
@@ -69,7 +69,7 @@ test("S-27.1-2, 7, 8: titled page, only my favorites, a gone recipe is skipped, 
   await page.goto(base + "/");
   await page.locator("header nav").getByText("Favorites").tap();
   await expect(page.locator("h1")).toHaveText("Your favorites.");
-  expect(await names(page)).toEqual(["Apple Pie", "French Toast"]);
+  expect(await names(page)).toEqual(["French Toast", "Apple Pie"]);
   expect(seen.auth.every((a) => a === "Bearer tok")).toBe(true);
 });
 
@@ -82,7 +82,7 @@ test("S-27.3-6, 10: chips, sort, search work on favorites; nothing-matches wordi
   expect(await names(page)).toEqual(["Chickpea Curry"]);
   await page.locator("#chips .chip", { hasText: "All" }).tap();
   await page.locator("#sort").selectOption("site");
-  expect(await names(page)).toEqual(["Chickpea Curry", "French Toast", "Apple Pie"]);
+  expect(await names(page)).toEqual(["French Toast", "Chickpea Curry", "Apple Pie"]);
   await page.locator("#q").fill("toast");
   expect(await names(page)).toEqual(["French Toast"]);
   await page.locator("#q").fill("zzzz");

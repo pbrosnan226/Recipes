@@ -46,7 +46,7 @@ test.beforeAll(async () => {
 test.afterAll(() => server && server.close());
 
 const isRest = (u) => u.startsWith(URL_ + "/rest/v1/");
-const names = (page) => page.locator("#grid .card:not([hidden]) .name").allInnerTexts();
+const names = (page) => page.locator(":is(#grid, .course-section) .card:not([hidden]) .name").allInnerTexts();
 const cmp = (x, y) => x.toLowerCase().localeCompare(y.toLowerCase(), "en");
 const stub = async (page, { recipes = live.recipes, courses = live.courses, delay = 0, fail = false } = {}) => {
   await page.route(URL_ + "/rest/v1/**", async (route) => {
@@ -62,7 +62,7 @@ test("S-54.1 asks Supabase with the project address and public key from the sett
   const reqs = [];
   page.on("request", (r) => { if (isRest(r.url())) reqs.push(r); });
   await page.goto(base);
-  await expect(page.locator("#grid .card").first()).toBeVisible();
+  await expect(page.locator(":is(#grid, .course-section) .card").first()).toBeVisible();
   expect(reqs.length).toBeGreaterThanOrEqual(1);
   expect(reqs.some((r) => r.url().includes("/rest/v1/recipe?"))).toBe(true);
   for (const r of reqs) {
@@ -75,10 +75,11 @@ test("S-54.1 asks Supabase with the project address and public key from the sett
 test("S-54.2 one card per database recipe, A to Z, All, Name, empty search", async ({ page }) => {
   expect(live.recipes.length).toBeGreaterThan(0);
   await page.goto(base);
-  await expect(page.locator("#grid .card")).toHaveCount(live.recipes.length);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(live.recipes.length);
   const n = await names(page);
   expect(n.length).toBe(live.recipes.length);
-  expect(n).toEqual([...n].sort(cmp));
+  const secs = await page.locator(".course-section").evaluateAll((s) => s.map((x) => [...x.querySelectorAll(".card .name")].map((n) => n.textContent)));
+  for (const sec of secs) expect(sec).toEqual([...sec].sort(cmp)); // A to Z inside each course section (S-86)
   expect([...n].sort()).toEqual(live.recipes.map((r) => r.name).sort());
   await expect(page.locator("#chips .chip.on")).toHaveText("All");
   await expect(page.locator("#chips .chip", { hasText: /^All$/ })).toHaveAttribute("aria-pressed", "true");
@@ -89,10 +90,10 @@ test("S-54.2 one card per database recipe, A to Z, All, Name, empty search", asy
 
 test("S-54.3 each card shows course, name, tags and photo from the database", async ({ page }) => {
   await page.goto(base);
-  await expect(page.locator("#grid .card")).toHaveCount(live.recipes.length);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(live.recipes.length);
   let withPhoto = 0;
   for (const r of live.recipes) {
-    const card = page.locator("#grid .card", { has: page.locator("a.name", { hasText: new RegExp(`^${r.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }) });
+    const card = page.locator(":is(#grid, .course-section) .card", { has: page.locator("a.name", { hasText: new RegExp(`^${r.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }) });
     await expect(card).toHaveCount(1);
     await expect(card.locator("a.name")).toHaveAttribute("href", "/recipe?name=" + encodeURIComponent(r.slug));
     if (r.course) await expect(card.locator(".eyebrow")).toHaveText(r.course.name);
@@ -106,7 +107,7 @@ test("S-54.3 each card shows course, name, tags and photo from the database", as
   }
   expect(withPhoto).toBeGreaterThan(0);
   // a photo actually loads
-  const img = page.locator("#grid .card img").first();
+  const img = page.locator(":is(#grid, .course-section) .card img").first();
   await img.scrollIntoViewIfNeeded();
   await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0), { timeout: 15000 }).toBe(true);
 });
@@ -115,7 +116,7 @@ test("S-54.4 no write request, no key other than the public one", async ({ page 
   const all = [];
   page.on("request", (r) => all.push(r));
   await page.goto(base);
-  await expect(page.locator("#grid .card")).toHaveCount(live.recipes.length);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(live.recipes.length);
   await page.locator("#chips .chip").nth(1).tap();
   const sup = all.filter((r) => r.url().startsWith(URL_));
   expect(sup.length).toBeGreaterThan(0);
@@ -140,24 +141,24 @@ test("S-54.5 a recipe added to the database shows on the next load, no rebuild",
   await page.unroute(URL_ + "/rest/v1/**");
   await stub(page, { recipes: [rec("Alpha"), rec("Bravo New"), rec("Charlie")] });
   await page.reload();
-  await expect(page.locator("#grid .card")).toHaveCount(3);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(3);
   expect(await names(page)).toEqual(["Alpha", "Bravo New", "Charlie"]);
 });
 
 test("S-54.6 a recipe deleted from the database is gone on the next load", async ({ page }) => {
   await stub(page, { recipes: [rec("Alpha"), rec("Bravo"), rec("Charlie")] });
   await page.goto(base);
-  await expect(page.locator("#grid .card")).toHaveCount(3);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(3);
   await page.unroute(URL_ + "/rest/v1/**");
   await stub(page, { recipes: [rec("Alpha"), rec("Charlie")] });
   await page.reload();
-  await expect(page.locator("#grid .card")).toHaveCount(2);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(2);
   expect(await names(page)).toEqual(["Alpha", "Charlie"]);
 });
 
 test("S-54.7a chips filter the loaded recipes with no further request", async ({ page }) => {
   await page.goto(base);
-  await expect(page.locator("#grid .card")).toHaveCount(live.recipes.length);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(live.recipes.length);
   await page.waitForLoadState("networkidle");
   const after = [];
   page.on("request", (r) => { if (!r.url().includes("/storage/v1/object/public/")) after.push(r.url()); });
@@ -167,15 +168,15 @@ test("S-54.7a chips filter the loaded recipes with no further request", async ({
   await chip.tap();
   await expect(chip).toHaveAttribute("aria-pressed", "true");
   const expected = live.recipes.filter((r) => r.course && r.course.name === withCourse.course.name).length;
-  await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(expected);
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(expected);
   await page.locator("#chips .chip", { hasText: /^All$/ }).tap();
-  await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(live.recipes.length);
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(live.recipes.length);
   expect(after).toEqual([]);
 });
 
 test("S-54.7b sort, search and tag selection need no further request", async ({ page }) => {
   await page.goto(base);
-  await expect(page.locator("#grid .card")).toHaveCount(live.recipes.length);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(live.recipes.length);
   await page.waitForLoadState("networkidle");
   const after = [];
   page.on("request", (r) => { if (!r.url().includes("/storage/v1/object/public/")) after.push(r.url()); });
@@ -189,16 +190,16 @@ test("S-54.7b sort, search and tag selection need no further request", async ({ 
   const word = live.recipes[0].name.split(" ")[0];
   await q.fill(word);
   const hits = live.recipes.filter((r) => [r.name, r.site, ...r.recipe_tag.map((t) => t.tag.name), ...(r.recipe_ingredient || []).map((i) => i.name)].some((f) => f && f.toLowerCase().includes(word.toLowerCase()))).length;
-  await expect(page.locator("#grid .card:not([hidden])")).toHaveCount(hits);
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])")).toHaveCount(hits);
   await q.fill("zzzqqq");
   await expect(page.getByText("Nothing matches that. Try another word.")).toBeVisible();
   await q.fill("");
   // tag
-  const tag = page.locator("#grid .card a.tag").first();
+  const tag = page.locator(":is(#grid, .course-section) .card a.tag").first();
   const tagName = (await tag.innerText()).trim();
   await tag.tap();
   await expect(q).toHaveValue(tagName);
-  await expect(page.locator("#grid .card:not([hidden])").first()).toBeVisible();
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden])").first()).toBeVisible();
   expect(after).toEqual([]);
 });
 
@@ -213,14 +214,14 @@ test("S-54.8 while loading, nothing extra shows", async ({ page }) => {
   await expect(page.locator("[role=progressbar], [aria-busy=true], .spinner, .loading, .skeleton")).toHaveCount(0);
   const mainText = (await page.locator("main").innerText()).trim();
   expect(mainText).toBe("Everything we cook.");
-  await expect(page.locator("#grid .card")).toHaveCount(live.recipes.length, { timeout: 15000 });
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(live.recipes.length, { timeout: 15000 });
 });
 
 test("S-54.9 no recipes: no cards and the nothing-matches message", async ({ page }) => {
   await stub(page, { recipes: [] });
   await page.goto(base);
   await expect(page.getByText("Nothing matches that. Try another word.")).toBeVisible();
-  await expect(page.locator("#grid .card")).toHaveCount(0);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(0);
 });
 
 test("S-54.10 header shows while loading, once loaded, and when loading fails", async ({ page }) => {
@@ -231,7 +232,7 @@ test("S-54.10 header shows while loading, once loaded, and when loading fails", 
   await stub(page, { delay: 2000 });
   await page.goto(base, { waitUntil: "domcontentloaded" });
   await header();
-  await expect(page.locator("#grid .card").first()).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(":is(#grid, .course-section) .card").first()).toBeVisible({ timeout: 15000 });
   await header();
   await page.unroute(URL_ + "/rest/v1/**");
   await stub(page, { fail: true });

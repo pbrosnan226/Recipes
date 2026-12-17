@@ -73,8 +73,8 @@ const snapshot = (page) =>
 
 test("S-57.1 selecting a card opens /recipe?name=<slug>", async ({ page }) => {
   await page.goto(base);
-  await expect(page.locator("#grid .card")).toHaveCount(total);
-  const card = page.locator("#grid .card", { has: page.getByRole("link", { name: "French Toast", exact: true }) });
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(total);
+  const card = page.locator(":is(#grid, .course-section) .card", { has: page.getByRole("link", { name: "French Toast", exact: true }) });
   await card.locator("a.name").tap();
   await expect(page).toHaveURL(`${base}recipe?name=french-toast`);
   await expect(page.locator("#recipe h1")).toHaveText("French Toast");
@@ -158,8 +158,8 @@ for (const slug of SLUGS) {
 
 test("S-57.4 opening the address directly (typed, reloaded) shows the same recipe as selecting its card", async ({ page }) => {
   await page.goto(base);
-  await expect(page.locator("#grid .card")).toHaveCount(total);
-  await page.locator("#grid .card", { has: page.getByRole("link", { name: "Honey Garlic Chicken", exact: true }) }).locator("a.name").tap();
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(total);
+  await page.locator(":is(#grid, .course-section) .card", { has: page.getByRole("link", { name: "Honey Garlic Chicken", exact: true }) }).locator("a.name").tap();
   await expect(page).toHaveURL(`${base}recipe?name=honey-garlic-chicken`);
   await expect(page.locator("#recipe h1")).toBeVisible();
   const viaCard = await snapshot(page);

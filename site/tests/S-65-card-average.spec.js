@@ -59,7 +59,7 @@ test("S-65.1/.2/.3/.4: visitor sees '4.5 (3)', '3.0 (1)' and 'No ratings yet'; n
     { recipe_id: "r2", average: "3.0000", rating_count: 1 },
   ]);
   await page.goto(base + "/");
-  const card = (n) => page.locator("#grid .card", { hasText: n }).locator(".rating");
+  const card = (n) => page.locator(":is(#grid, .course-section) .card", { hasText: n }).locator(".rating");
   await expect(card("Apple Pie")).toHaveText("4.5 (3)");
   await expect(card("Chickpea Curry")).toHaveText("3.0 (1)");
   await expect(card("French Toast")).toHaveText("No ratings yet");
@@ -70,7 +70,7 @@ test("S-65.1/.2/.3/.4: visitor sees '4.5 (3)', '3.0 (1)' and 'No ratings yet'; n
 test("S-65: if the summary request fails, Home still loads with cards and no rating text", async ({ page }) => {
   await stub(page, 500, { message: "boom" });
   await page.goto(base + "/");
-  await expect(page.locator("#grid .card:not([hidden]) .name")).toHaveCount(3);
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden]) .name")).toHaveCount(3);
   await expect(page.locator(".rating")).toHaveCount(0);
   await expect(page.locator("#retry")).toHaveCount(0);
 });

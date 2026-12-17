@@ -58,7 +58,7 @@ async function stub(page, opts = {}) {
 async function signIn(page) {
   await page.addInitScript((s) => localStorage.setItem("recipes.session", JSON.stringify(s)), session);
 }
-const card = (page, n) => page.locator("#grid .card", { hasText: n });
+const card = (page, n) => page.locator(":is(#grid, .course-section) .card", { hasText: n });
 
 test("S-66.1-.5: own rating, Want to try badge (rating wins), neither, and the average stays", async ({ page }) => {
   await signIn(page);
@@ -80,7 +80,7 @@ test("S-66.1-.5: own rating, Want to try badge (rating wins), neither, and the a
 test("S-66.6: signed out requests nothing personal and shows nothing personal", async ({ page }) => {
   const seen = await stub(page);
   await page.goto(base + "/");
-  await expect(page.locator("#grid .card")).toHaveCount(4);
+  await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(4);
   expect(seen.paths.some((u) => /\/rest\/v1\/(rating\?|want_to_try)/.test(u))).toBe(false);
   await expect(page.locator(".mine, .badge")).toHaveCount(0);
 });
@@ -89,7 +89,7 @@ test("S-66: if the personal requests fail, Home still loads with no personal par
   await signIn(page);
   await stub(page, { ratingStatus: 500, wantStatus: 500 });
   await page.goto(base + "/");
-  await expect(page.locator("#grid .card:not([hidden]) .name")).toHaveCount(4);
+  await expect(page.locator(":is(#grid, .course-section) .card:not([hidden]) .name")).toHaveCount(4);
   await expect(page.locator(".mine, .badge")).toHaveCount(0);
   await expect(card(page, "Apple Pie").locator(".rating")).toHaveText("4.5 (3)");
 });

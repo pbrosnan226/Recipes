@@ -10,7 +10,7 @@ const FIX = "http://localhost:8899/";
 const REAL = "http://localhost:8888/";
 const realCount = fs.readdirSync(path.resolve(__dirname, "..", "dist", "recipes")).length;
 
-const names = (page) => page.locator("#grid .card:not([hidden]) .name").allInnerTexts();
+const names = (page) => page.locator(":is(#grid, .course-section) .card:not([hidden]) .name").allInnerTexts();
 const search = (page) => page.getByRole("searchbox", { name: "Search recipes" });
 const sortSel = (page) => page.getByLabel("Sort by");
 const chip = (page, c) => page.locator("#chips .chip", { hasText: new RegExp(`^${c}$`) });
@@ -31,9 +31,9 @@ test.describe("S-05 see the recipe list", () => {
   });
   test("S-05.2 one card per recipe", async ({ page }) => {
     await page.goto(FIX);
-    await expect(page.locator("#grid .card")).toHaveCount(6);
+    await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(6);
     await page.goto(REAL);
-    await expect(page.locator("#grid .card")).toHaveCount(realCount);
+    await expect(page.locator(":is(#grid, .course-section) .card")).toHaveCount(realCount);
   });
   test("S-05.3 starts sorted by name A to Z, All selected, Name chosen, search empty", async ({ page }) => {
     await page.goto(FIX);
@@ -44,7 +44,7 @@ test.describe("S-05 see the recipe list", () => {
   });
   test("S-05.4 to S-05.6 card shows photo, course, name and every tag; photo and name open the recipe", async ({ page }) => {
     await page.goto(FIX);
-    const card = page.locator("#grid .card", { hasText: "Alpha Soup" });
+    const card = page.locator(":is(#grid, .course-section) .card", { hasText: "Alpha Soup" });
     await expect(card.locator("img")).toHaveAttribute("src", "images/Alpha%20Soup.gif");
     expect(await card.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
     await expect(card.locator(".eyebrow")).toHaveText("Soup");
@@ -53,12 +53,12 @@ test.describe("S-05 see the recipe list", () => {
     await card.locator("a.name").tap();
     await expect(page).toHaveURL(/recipes\/alpha-soup\.html$/);
     await page.goBack();
-    await page.locator("#grid .card", { hasText: "Alpha Soup" }).locator("a.photo").tap();
+    await page.locator(":is(#grid, .course-section) .card", { hasText: "Alpha Soup" }).locator("a.photo").tap();
     await expect(page).toHaveURL(/recipes\/alpha-soup\.html$/);
   });
   test("S-05.11 a recipe with no photo shows a plain tinted box; no course shows no label", async ({ page }) => {
     await page.goto(FIX);
-    const card = page.locator("#grid .card", { hasText: "Delta Plain" });
+    const card = page.locator(":is(#grid, .course-section) .card", { hasText: "Delta Plain" });
     await expect(card.locator("img")).toHaveCount(0);
     await expect(card.locator("a.photo")).toBeVisible();
     await expect(card.locator(".eyebrow")).toHaveCount(0);
@@ -126,7 +126,7 @@ test.describe("S-06 sort the list", () => {
   test("S-06.6 no other sort choice, and no author or time on cards", async ({ page }) => {
     await page.goto(FIX);
     expect(await sortSel(page).locator("option").count()).toBe(2);
-    await expect(page.locator("#grid")).not.toContainText(/A\. Cook|10 mins/);
+    await expect(page.locator(":is(#grid, #sections)")).not.toContainText(/A\. Cook|10 mins/);
   });
   test("S-06.7 search and chip keep the sort", async ({ page }) => {
     await page.goto(FIX);
@@ -190,7 +190,7 @@ test.describe("S-08 filter by tag", () => {
     await page.goto(FIX);
     await sortSel(page).selectOption("site");
     await page.evaluate(() => (window.__marker = 1));
-    await page.locator("#grid").getByRole("link", { name: "soup", exact: true }).tap();
+    await page.locator(":is(#grid, #sections)").getByRole("link", { name: "soup", exact: true }).tap();
     await expect(search(page)).toHaveValue("soup");
     expect(await names(page)).toEqual(["Alpha Soup"]);
     expect(await page.evaluate(() => window.__marker)).toBe(1);
@@ -200,12 +200,12 @@ test.describe("S-08 filter by tag", () => {
   });
   test("S-08.2 a tag matches other recipes too (dinner, any case)", async ({ page }) => {
     await page.goto(FIX);
-    await page.locator("#grid").getByRole("link", { name: "dinner", exact: true }).first().tap();
+    await page.locator(":is(#grid, #sections)").getByRole("link", { name: "dinner", exact: true }).first().tap();
     expect(await names(page)).toEqual(["echo Rice", "Foxtrot Bare"]);
   });
   test("S-08.4 then edit or clear the box as in S-07", async ({ page }) => {
     await page.goto(FIX);
-    await page.locator("#grid").getByRole("link", { name: "recipe", exact: true }).first().tap();
+    await page.locator(":is(#grid, #sections)").getByRole("link", { name: "recipe", exact: true }).first().tap();
     await search(page).fill("rice");
     expect(await names(page)).toEqual(["echo Rice"]);
     await search(page).fill("");
